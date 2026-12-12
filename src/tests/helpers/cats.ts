@@ -12,12 +12,16 @@ export async function fakeUploadServiceModule(importOriginal: () => Promise<unkn
 
   return {
     ...actual,
-    verifyUploadedImage: vi.fn(async (publicId: string, purpose: "cat" | "avatar", userId: string, fieldPath: string) => {
-      if (!publicId.startsWith(`${actual.getUploadFolder(purpose, userId)}/`)) {
-        throw ApiError.validation("Validation failed", [{ path: fieldPath, message: "This image was not uploaded by you" }]);
-      }
-      return { url: `https://res.cloudinary.com/test-cloud/image/upload/${publicId}.jpg`, publicId };
-    }),
+    verifyUploadedImage: vi.fn(
+      async (publicId: string, purpose: "cat" | "avatar", userId: string, fieldPath: string) => {
+        if (!publicId.startsWith(`${actual.getUploadFolder(purpose, userId)}/`)) {
+          throw ApiError.validation("Validation failed", [
+            { path: fieldPath, message: "This image was not uploaded by you" },
+          ]);
+        }
+        return { url: `https://res.cloudinary.com/test-cloud/image/upload/${publicId}.jpg`, publicId };
+      },
+    ),
     deleteImage: vi.fn(async () => undefined),
   };
 }
@@ -26,8 +30,7 @@ export function catPhotoId(userId: string, name: string): string {
   return `pawhome/cats/${userId}/${name}`;
 }
 
-export const LONG_DESCRIPTION =
-  "Milo is a gentle, curious cat who loves sunny windowsills and evening play sessions.";
+export const LONG_DESCRIPTION = "Milo is a gentle, curious cat who loves sunny windowsills and evening play sessions.";
 
 /** A valid POST /cats body for the given owner. */
 export function catBody(userId: string, overrides: Record<string, unknown> = {}) {
@@ -55,7 +58,9 @@ export async function insertCat(ownerId: string, overrides: Record<string, unkno
     breed: "Persian",
     gender: "female",
     description: LONG_DESCRIPTION,
-    photos: [{ url: "https://res.cloudinary.com/test-cloud/image/upload/x.jpg", publicId: `pawhome/cats/${ownerId}/x` }],
+    photos: [
+      { url: "https://res.cloudinary.com/test-cloud/image/upload/x.jpg", publicId: `pawhome/cats/${ownerId}/x` },
+    ],
     location: { state: "Tamil Nadu", city: "Erode", country: "IN" },
     health: { vaccination: "vaccinated", neutered: "yes" },
     ...overrides,

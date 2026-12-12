@@ -34,7 +34,10 @@ describe("Rate limiting", () => {
 
     // Auth limit (5/min per IP): 3 more requests are allowed, then 429.
     const login = () =>
-      request(app).post("/api/v1/auth/login").set("Origin", ALLOWED_ORIGIN).send({ phone: first.body.phone, password: "Example123" });
+      request(app)
+        .post("/api/v1/auth/login")
+        .set("Origin", ALLOWED_ORIGIN)
+        .send({ phone: first.body.phone, password: "Example123" });
 
     for (let attempt = 0; attempt < 3; attempt += 1) {
       expect((await login()).status).toBe(200);

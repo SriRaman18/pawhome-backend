@@ -71,10 +71,7 @@ const applicationSchema = new Schema(
 
 // At most one active (pending/accepted) application per applicant per cat.
 // Rejected/cancelled applicants can apply again, because their old application is inactive.
-applicationSchema.index(
-  { catId: 1, applicantId: 1 },
-  { unique: true, partialFilterExpression: { isActive: true } },
-);
+applicationSchema.index({ catId: 1, applicantId: 1 }, { unique: true, partialFilterExpression: { isActive: true } });
 // Owner's list of applications for a cat, and rejecting competing pending applications.
 applicationSchema.index({ catId: 1, status: 1, createdAt: -1 });
 // "My applications" and the dashboard.

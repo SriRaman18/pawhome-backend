@@ -151,8 +151,6 @@ export function toCatDetailDto(
     // Whether the logged-in viewer has saved this cat (always false when logged out).
     isSaved: viewer.isSaved,
     // Only the owner learns about their listing's management state.
-    ...(viewer.isOwner
-      ? { needsDecision: needsOwnerDecision(cat), allowedActions: getOwnerListingActions(cat) }
-      : {}),
+    ...(viewer.isOwner ? { needsDecision: needsOwnerDecision(cat), allowedActions: getOwnerListingActions(cat) } : {}),
   };
 }

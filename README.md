@@ -6,17 +6,17 @@ REST API for **PawHome**, an adoption-only platform that connects people rehomin
 
 ## Technology stack
 
-| Concern | Choice |
-|---|---|
-| Runtime / framework | Node.js 20+, Express 5, TypeScript |
-| Database | MongoDB (Atlas or a replica set), Mongoose 9 |
-| Validation | Zod 4 |
-| Auth | JWT in an HTTP-only cookie, bcrypt |
-| Images | Cloudinary signed direct uploads |
-| Security | Helmet, CORS allowlist, Origin/Referer CSRF check, rate limiting |
-| Logging | pino (pino-pretty in development) |
-| Tests | Vitest 4, Supertest, mongodb-memory-server |
-| API docs | OpenAPI 3.1 generated from the Zod schemas (zod-openapi), Swagger UI |
+| Concern             | Choice                                                               |
+| ------------------- | -------------------------------------------------------------------- |
+| Runtime / framework | Node.js 20+, Express 5, TypeScript                                   |
+| Database            | MongoDB (Atlas or a replica set), Mongoose 9                         |
+| Validation          | Zod 4                                                                |
+| Auth                | JWT in an HTTP-only cookie, bcrypt                                   |
+| Images              | Cloudinary signed direct uploads                                     |
+| Security            | Helmet, CORS allowlist, Origin/Referer CSRF check, rate limiting     |
+| Logging             | pino (pino-pretty in development)                                    |
+| Tests               | Vitest 4, Supertest, mongodb-memory-server                           |
+| API docs            | OpenAPI 3.1 generated from the Zod schemas (zod-openapi), Swagger UI |
 
 ## Prerequisites
 
@@ -37,14 +37,16 @@ Check it is running: open `http://localhost:5000/api/v1/health`. You should see
 
 API docs: open **http://localhost:5000/api/docs**. See [API documentation (Swagger)](#api-documentation-swagger).
 
-| Script | What it does |
-|---|---|
-| `npm run dev` | Run from TypeScript source with auto-reload |
-| `npm run typecheck` | TypeScript type check without building |
-| `npm test` | Run all tests once |
-| `npm run test:watch` | Re-run tests on file changes |
-| `npm run build` | Compile to `dist/` |
-| `npm start` | Run the compiled build (production) |
+| Script                 | What it does                                                     |
+| ---------------------- | ---------------------------------------------------------------- |
+| `npm run dev`          | Run from TypeScript source with auto-reload                      |
+| `npm run typecheck`    | TypeScript type check without building                           |
+| `npm test`             | Run all tests once                                               |
+| `npm run test:watch`   | Re-run tests on file changes                                     |
+| `npm run build`        | Compile to `dist/`                                               |
+| `npm start`            | Run the compiled build (production)                              |
+| `npm run format`       | Format every file with Prettier (settings in `.prettierrc.json`) |
+| `npm run format:check` | Check formatting without changing files                          |
 
 ## Environment variables
 
@@ -52,21 +54,21 @@ All variables are validated at startup in `src/config/env.ts`. The server refuse
 
 With `NODE_ENV=production` it also refuses to start unless `CORS_ORIGINS` is set and every origin uses `https://`, `COOKIE_DOMAIN` is set, and `JWT_SECRET` is not the placeholder from `.env.example`.
 
-| Variable | Required | Description |
-|---|---|---|
-| `NODE_ENV` | no | `development` (default), `test` or `production` |
-| `PORT` | no | Default `5000` |
-| `LOG_LEVEL` | no | Default `info` |
-| `MONGODB_URI` | yes | MongoDB connection string. Must be a replica set (Atlas is) |
-| `JWT_SECRET` | yes | At least 32 random characters |
-| `BCRYPT_ROUNDS` | no | bcrypt cost factor, default `12` |
-| `RATE_LIMIT_AUTH_PER_MINUTE` | no | Per-IP limit on `/auth` routes, default `10` |
-| `RATE_LIMIT_WRITE_PER_MINUTE` | no | Per-user limit on write routes, default `60` |
-| `CORS_ORIGINS` | production | Comma-separated exact frontend origins. Defaults to `http://localhost:3000` outside production |
-| `COOKIE_DOMAIN` | production | `.pawhome.in` in production; empty in development |
-| `TRUST_PROXY` | no | Number of reverse proxies in front of the API. `0` locally, usually `1` in production |
-| `ENABLE_API_DOCS` | no | `true` / `false`. Swagger UI at `/api/docs`. Default: on in development, **off in production** |
-| `CLOUDINARY_CLOUD_NAME` / `_API_KEY` / `_API_SECRET` | yes | Cloudinary credentials. The key needs upload, read and delete permissions |
+| Variable                                             | Required   | Description                                                                                    |
+| ---------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------- |
+| `NODE_ENV`                                           | no         | `development` (default), `test` or `production`                                                |
+| `PORT`                                               | no         | Default `5000`                                                                                 |
+| `LOG_LEVEL`                                          | no         | Default `info`                                                                                 |
+| `MONGODB_URI`                                        | yes        | MongoDB connection string. Must be a replica set (Atlas is)                                    |
+| `JWT_SECRET`                                         | yes        | At least 32 random characters                                                                  |
+| `BCRYPT_ROUNDS`                                      | no         | bcrypt cost factor, default `12`                                                               |
+| `RATE_LIMIT_AUTH_PER_MINUTE`                         | no         | Per-IP limit on `/auth` routes, default `10`                                                   |
+| `RATE_LIMIT_WRITE_PER_MINUTE`                        | no         | Per-user limit on write routes, default `60`                                                   |
+| `CORS_ORIGINS`                                       | production | Comma-separated exact frontend origins. Defaults to `http://localhost:3000` outside production |
+| `COOKIE_DOMAIN`                                      | production | `.pawhome.in` in production; empty in development                                              |
+| `TRUST_PROXY`                                        | no         | Number of reverse proxies in front of the API. `0` locally, usually `1` in production          |
+| `ENABLE_API_DOCS`                                    | no         | `true` / `false`. Swagger UI at `/api/docs`. Default: on in development, **off in production** |
+| `CLOUDINARY_CLOUD_NAME` / `_API_KEY` / `_API_SECRET` | yes        | Cloudinary credentials. The key needs upload, read and delete permissions                      |
 
 Generate a JWT secret:
 
@@ -85,9 +87,9 @@ At startup the server checks the deployment type and **refuses to start on a sta
 Setting up Atlas:
 
 1. Create an account at mongodb.com/atlas and create a free **M0** cluster.
-2. **Database Access** → add a database user with a username and password (role: *Read and write to any database*).
+2. **Database Access** → add a database user with a username and password (role: _Read and write to any database_).
 3. **Network Access** → add your current IP address. Allowing `0.0.0.0/0` is easier but less safe; avoid it for production.
-4. **Connect** → *Drivers* → copy the `mongodb+srv://...` string. Replace `<password>` and add the database name `pawhome` before the `?`:
+4. **Connect** → _Drivers_ → copy the `mongodb+srv://...` string. Replace `<password>` and add the database name `pawhome` before the `?`:
    `mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/pawhome?retryWrites=true&w=majority`
 5. Put it in `.env` as `MONGODB_URI`, then run `npm run dev`.
 
@@ -127,6 +129,7 @@ scripts/
 Each module folder uses the same file names: `*.routes.ts`, `*.controller.ts`, `*.service.ts`, `*.validation.ts`, `*.model.ts`, `*.dto.ts` and `*.openapi.ts` (its Swagger docs) (DTO = the exact shape sent to the client).
 
 Responsibilities:
+
 - **Routes** declare endpoints and attach auth, validation and controllers.
 - **Controllers** read validated input, call a service and send the response. They contain no business rules.
 - **Services** hold business rules and database work. They never see `req` or `res`.
@@ -134,12 +137,12 @@ Responsibilities:
 
 ## Database models
 
-| Collection | Important fields | Indexes |
-|---|---|---|
-| **users** | `fullName`, `phone` (E.164, `+91…`), `passwordHash` (never selected by default), `tokenVersion`, `location {city, state}`, `bio`, `photo`, `status` (active / suspended) | `phone` unique; `status` |
-| **cats** | `ownerId`, `name`, `age`, `ageCategory`, `breed`, `gender`, `description`, `photos` (1–5), `location`, `personality`, `health`, `urgency {reason, expiresAt}`, `status` (available / reserved / adopted), `acceptedApplicationId`, `adoptedAt`, `happyTail`, `deletedAt` (soft delete) | `{status, deletedAt, createdAt}`; `{location.state, status, createdAt}`; `{ownerId, deletedAt, createdAt}`; `{urgency.expiresAt}` |
+| Collection       | Important fields                                                                                                                                                                                                                                                                                 | Indexes                                                                                                                                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **users**        | `fullName`, `phone` (E.164, `+91…`), `passwordHash` (never selected by default), `tokenVersion`, `location {city, state}`, `bio`, `photo`, `status` (active / suspended)                                                                                                                         | `phone` unique; `status`                                                                                                                                                                                           |
+| **cats**         | `ownerId`, `name`, `age`, `ageCategory`, `breed`, `gender`, `description`, `photos` (1–5), `location`, `personality`, `health`, `urgency {reason, expiresAt}`, `status` (available / reserved / adopted), `acceptedApplicationId`, `adoptedAt`, `happyTail`, `deletedAt` (soft delete)           | `{status, deletedAt, createdAt}`; `{location.state, status, createdAt}`; `{ownerId, deletedAt, createdAt}`; `{urgency.expiresAt}`                                                                                  |
 | **applications** | `catId`, `applicantId`, `ownerId`, `answers`, `contactPhone` + `phoneConsentAt`, `status` (pending / accepted / rejected / withdrawn / cancelled / completed), `isActive`, `rejectionReason`, `cancelledBy`, `cancelledFrom`, `handover {ownerConfirmedAt, applicantConfirmedAt}`, `completedAt` | **partial unique** `{catId, applicantId}` where `isActive: true` (one active application per person per cat); `{catId, status, createdAt}`; `{applicantId, isActive, updatedAt}`; `{ownerId, isActive, updatedAt}` |
-| **favourites** | `userId`, `catId` | `{userId, catId}` unique; `{userId, createdAt}` |
+| **favourites**   | `userId`, `catId`                                                                                                                                                                                                                                                                                | `{userId, catId}` unique; `{userId, createdAt}`                                                                                                                                                                    |
 
 Rules that the database itself enforces (not just the code): one account per phone number, one active application per applicant per cat, and one saved entry per user per cat. Two requests racing each other cannot break these rules.
 
@@ -160,7 +163,7 @@ Every request passes through `src/app.ts` in this order:
 6. **Routes**.
 7. **404 handler**, then the **central error handler**.
 
-Why this is enough CSRF protection: the session cookie is `SameSite=Lax`, browsers always send an `Origin` header a page cannot forge, and another site cannot send a JSON body cross-origin without a CORS preflight, which the allowlist blocks. If the frontend and API ever end up on different *sites* (not just subdomains), add a CSRF token.
+Why this is enough CSRF protection: the session cookie is `SameSite=Lax`, browsers always send an `Origin` header a page cannot forge, and another site cannot send a JSON body cross-origin without a CORS preflight, which the allowlist blocks. If the frontend and API ever end up on different _sites_ (not just subdomains), add a CSRF token.
 
 ## Authentication and sessions
 
@@ -188,8 +191,9 @@ Image files never pass through the API. The flow is:
 5. Photos removed from a listing, and replaced or removed avatars, are deleted from Cloudinary.
 
 Notes:
+
 - The browser should also check size (2 MB) and type before uploading, for a better experience. The server check is the one that's enforced.
-- Each *new* photo costs one Admin API call. The Cloudinary free plan allows about 500 Admin API calls per hour, which is plenty for the MVP.
+- Each _new_ photo costs one Admin API call. The Cloudinary free plan allows about 500 Admin API calls per hour, which is plenty for the MVP.
 - Images uploaded but never attached to a cat or profile are not cleaned up automatically (deferred; it would need a scheduled job).
 
 ## Cats
@@ -197,7 +201,7 @@ Notes:
 - **Search** `GET /cats` accepts `q`, `state`, `city`, `breed`, `gender`, `ageCategory`, `urgent`, `includeReserved`, `sort` (`newest`/`oldest`/`urgent`), `page` (default 1) and `limit` (default 12, max 50). It returns `{ items, pagination: { page, limit, total, totalPages } }`.
   - Only available cats are shown by default. `includeReserved=true` adds reserved cats. Adopted, deleted and suspended-owner listings never appear.
   - `q` searches name, breed, city and description. Search text is escaped, so it's always matched literally.
-- **Urgency** is active only while `urgency.expiresAt` is in the future *and* the cat is available. The server calculates `urgencyActive` on every read, so expired urgency disappears on its own and comes back if a cat is reopened before it expires.
+- **Urgency** is active only while `urgency.expiresAt` is in the future _and_ the cat is available. The server calculates `urgencyActive` on every read, so expired urgency disappears on its own and comes back if a cat is reopened before it expires.
 - **Editing and deleting** are owner-only. A listing is read-only when it is adopted, or reserved with an accepted arrangement. Changes in those states return `409 STATE_CHANGED` with the current listing in `error.details`. Delete is a soft delete (`deletedAt`).
 - **Cat details** include the owner's public profile only: display name, photo, city and state, member since, completed rehomings and bio. Never the full name or phone. Adopted cats are visible only to their owner.
 - **Similar cats** returns up to 4 available cats ranked by same state, then age category, then breed (ignoring case), then newest.
@@ -206,23 +210,24 @@ Notes:
 
 Statuses: cat `available → reserved → adopted`; application `pending → accepted → completed`, or `rejected` / `cancelled`. Each step has its own endpoint. There is no generic status update.
 
-| Step | Who | Endpoint | Effect |
-|---|---|---|---|
-| Apply | any user (not the owner) | `POST /cats/:id/applications` | Body `{ answers, phoneConsent: true }`. Creates `pending`. The owner and the phone number are taken from the server. |
-| Reject | owner | `POST /applications/:id/reject` | `rejected` / `owner_decision`. The cat stays available. |
-| Accept | owner | `POST /applications/:id/accept` | **Transaction:** the cat becomes `reserved` with `acceptedApplicationId` set, and every other pending application becomes `rejected` / `another_accepted`. |
-| Confirm handover | owner | `POST /applications/:id/confirm-handover` | Sets `handover.ownerConfirmedAt`. The application stays `accepted`. |
-| Confirm receipt | applicant | `POST /applications/:id/confirm-receipt` | **Transaction:** the application becomes `completed` and the cat `adopted`. `acceptedApplicationId` is kept forever. |
-| Withdraw | applicant | `POST /applications/:id/withdraw` | Pending only: `cancelled` from `pending`. |
-| Cancel | owner or applicant | `POST /applications/:id/cancel` | Accepted, and only **before** the owner confirms handover. **Transaction:** `cancelled` from `accepted`. The cat stays `reserved` with `acceptedApplicationId: null` and is marked "Needs your decision". |
-| Reopen | owner | `POST /cats/:id/reopen` | Reserved and no accepted application: the cat becomes `available`. Old rejections stay, and unexpired urgency comes back. |
-| Remove | owner | `DELETE /cats/:id` | **Transaction:** soft delete, and pending applications become `rejected` / `listing_removed`. |
+| Step             | Who                      | Endpoint                                  | Effect                                                                                                                                                                                                    |
+| ---------------- | ------------------------ | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Apply            | any user (not the owner) | `POST /cats/:id/applications`             | Body `{ answers, phoneConsent: true }`. Creates `pending`. The owner and the phone number are taken from the server.                                                                                      |
+| Reject           | owner                    | `POST /applications/:id/reject`           | `rejected` / `owner_decision`. The cat stays available.                                                                                                                                                   |
+| Accept           | owner                    | `POST /applications/:id/accept`           | **Transaction:** the cat becomes `reserved` with `acceptedApplicationId` set, and every other pending application becomes `rejected` / `another_accepted`.                                                |
+| Confirm handover | owner                    | `POST /applications/:id/confirm-handover` | Sets `handover.ownerConfirmedAt`. The application stays `accepted`.                                                                                                                                       |
+| Confirm receipt  | applicant                | `POST /applications/:id/confirm-receipt`  | **Transaction:** the application becomes `completed` and the cat `adopted`. `acceptedApplicationId` is kept forever.                                                                                      |
+| Withdraw         | applicant                | `POST /applications/:id/withdraw`         | Pending only: `cancelled` from `pending`.                                                                                                                                                                 |
+| Cancel           | owner or applicant       | `POST /applications/:id/cancel`           | Accepted, and only **before** the owner confirms handover. **Transaction:** `cancelled` from `accepted`. The cat stays `reserved` with `acceptedApplicationId: null` and is marked "Needs your decision". |
+| Reopen           | owner                    | `POST /cats/:id/reopen`                   | Reserved and no accepted application: the cat becomes `available`. Old rejections stay, and unexpired urgency comes back.                                                                                 |
+| Remove           | owner                    | `DELETE /cats/:id`                        | **Transaction:** soft delete, and pending applications become `rejected` / `listing_removed`.                                                                                                             |
 
 Once the owner has confirmed handover, nothing can be cancelled. If the applicant never confirms, the application stays `accepted` until it is resolved manually. There is no automatic timeout.
 
-**Concurrency.** Every transition updates the document *only if* it is still in the expected state, and the expected state is part of the update's filter. Steps that change several documents run in a MongoDB transaction. Applying also writes to the cat, so it conflicts with a simultaneous acceptance or removal, and MongoDB retries one of them. A request that loses a race gets `409 STATE_CHANGED` with the current application in `error.details`.
+**Concurrency.** Every transition updates the document _only if_ it is still in the expected state, and the expected state is part of the update's filter. Steps that change several documents run in a MongoDB transaction. Applying also writes to the cat, so it conflicts with a simultaneous acceptance or removal, and MongoDB retries one of them. A request that loses a race gets `409 STATE_CHANGED` with the current application in `error.details`.
 
 **Role-aware responses.** `GET /applications/:id` returns `viewerRole`, `allowedActions` (`accept`, `reject`, `withdraw`, `cancel`, `confirmHandover`, `confirmReceipt`), `nextActor`, `stage` (`review`, `handover`, `receipt` or `null`), `timeline`, `cancellation` (with a label such as "Withdrawn by you" or "Cancelled by Ananya K."), a cat summary and the `counterpart`.
+
 - The owner sees the applicant's full name, answers and `contactPhone`, but the phone only while the application is pending or accepted.
 - The applicant sees the owner's public profile only, plus their own phone and answers.
 - Anyone else gets `404`.
@@ -251,30 +256,33 @@ Once the owner has confirmed handover, nothing can be cancelled. If the applican
 
 With the server running in development:
 
-| What | Link |
-|---|---|
-| Swagger UI (interactive docs) | http://localhost:5000/api/docs |
+| What                                                                    | Link                                        |
+| ----------------------------------------------------------------------- | ------------------------------------------- |
+| Swagger UI (interactive docs)                                           | http://localhost:5000/api/docs              |
 | Raw OpenAPI 3.1 JSON (import into Postman, Insomnia, client generators) | http://localhost:5000/api/docs/openapi.json |
 
 **Trying requests in Swagger UI**
-1. Open `POST /auth/register` (or `/auth/login`) → *Try it out* → *Execute*. The server sets the `ph_session` cookie in your browser.
-2. Every other *Try it out* now runs as that user. The lock icons mark endpoints that need a login.
+
+1. Open `POST /auth/register` (or `/auth/login`) → _Try it out_ → _Execute_. The server sets the `ph_session` cookie in your browser.
+2. Every other _Try it out_ now runs as that user. The lock icons mark endpoints that need a login.
 3. `POST /auth/logout` logs out.
 
 The docs page is served by the API itself (`http://localhost:5000`), so in development that origin is also allowed to send writes (the CSRF check). Production never allows it.
 
 **How the docs are made.** Nothing is written by hand in YAML:
+
 - Request bodies, path and query parameters use the **same Zod schemas** as `validateRequest`, so the docs always show the real validation rules.
 - Response shapes are Zod schemas in each module's `*.openapi.ts`, next to the DTOs they describe.
 - `src/docs/openapi.ts` combines them with `zod-openapi`; `src/docs/docs.routes.ts` serves Swagger UI with `swagger-ui-express`.
 
 **The docs are tested** (`src/tests/openapi.test.ts`):
+
 - every route in the app is documented, and every documented route exists;
 - a full adoption flow runs, and **every real response is checked against its documented schema**. Response schemas are strict, so a field added to a DTO but not to the docs fails the test.
 
 **Adding an endpoint:** add the route, then add it to the module's `*.openapi.ts` (request schemas, responses with `ok(...)` and `errors(...)`). The tests tell you if you forget.
 
-**Production:** the docs are off by default. Set `ENABLE_API_DOCS=true` to publish them. They are then read-only: *Try it out* works for GET requests only.
+**Production:** the docs are off by default. Set `ENABLE_API_DOCS=true` to publish them. They are then read-only: _Try it out_ works for GET requests only.
 
 ## Response format
 
@@ -287,64 +295,69 @@ Success:
 Error:
 
 ```json
-{ "error": { "code": "VALIDATION_ERROR", "message": "Validation failed", "fields": [{ "path": "body.name", "message": "..." }] } }
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Validation failed",
+    "fields": [{ "path": "body.name", "message": "..." }]
+  }
+}
 ```
 
-| Status | Code | When |
-|---|---|---|
-| 400 | `VALIDATION_ERROR` | Invalid input, malformed JSON, invalid id |
-| 401 | `UNAUTHORIZED` | Not logged in or session invalid |
-| 403 | `FORBIDDEN` / `CSRF_REJECTED` | Not allowed, suspended account, bad origin |
-| 404 | `NOT_FOUND` | Missing, or private to someone else |
-| 409 | `DUPLICATE_RESOURCE` / `STATE_CHANGED` | Duplicate, or the resource changed state first |
-| 413 | `PAYLOAD_TOO_LARGE` | JSON body over 100 kb |
-| 415 | `UNSUPPORTED_MEDIA_TYPE` | Write request body is not JSON |
-| 429 | `RATE_LIMIT_EXCEEDED` | Too many requests |
-| 503 | `SERVICE_UNAVAILABLE` | Health check: database not connected |
-| 500 | `INTERNAL_SERVER_ERROR` | Unexpected error (details only in server logs) |
+| Status | Code                                   | When                                           |
+| ------ | -------------------------------------- | ---------------------------------------------- |
+| 400    | `VALIDATION_ERROR`                     | Invalid input, malformed JSON, invalid id      |
+| 401    | `UNAUTHORIZED`                         | Not logged in or session invalid               |
+| 403    | `FORBIDDEN` / `CSRF_REJECTED`          | Not allowed, suspended account, bad origin     |
+| 404    | `NOT_FOUND`                            | Missing, or private to someone else            |
+| 409    | `DUPLICATE_RESOURCE` / `STATE_CHANGED` | Duplicate, or the resource changed state first |
+| 413    | `PAYLOAD_TOO_LARGE`                    | JSON body over 100 kb                          |
+| 415    | `UNSUPPORTED_MEDIA_TYPE`               | Write request body is not JSON                 |
+| 429    | `RATE_LIMIT_EXCEEDED`                  | Too many requests                              |
+| 503    | `SERVICE_UNAVAILABLE`                  | Health check: database not connected           |
+| 500    | `INTERNAL_SERVER_ERROR`                | Unexpected error (details only in server logs) |
 
 ## API endpoints
 
 All routes are prefixed with `/api/v1`.
 
-| Method | Endpoint | Phase |
-|---|---|---|
-| GET | `/health` | 1 ✅ |
-| POST | `/auth/register` | 2 ✅ |
-| POST | `/auth/login` | 2 ✅ |
-| POST | `/auth/logout` | 2 ✅ |
-| GET | `/users/me` | 2 ✅ |
-| PATCH | `/users/me` (fullName, location, bio, photo) | 2–3 ✅ |
-| DELETE | `/users/me/photo` (also deletes the file from Cloudinary) | 2 ✅ |
-| PATCH | `/users/me/password` | 2 ✅ |
-| POST | `/uploads/signature` | 3 ✅ |
-| GET | `/cats` | 3 ✅ |
-| POST | `/cats` | 3 ✅ |
-| GET | `/cats/:id` | 3 ✅ |
-| PATCH | `/cats/:id` | 3 ✅ |
-| DELETE | `/cats/:id` (also rejects pending applications) | 3–4 ✅ |
-| POST | `/cats/:id/reopen` | 4 ✅ |
-| GET | `/cats/:id/applications` (owner) | 4 ✅ |
-| POST | `/cats/:id/applications` (apply) | 4 ✅ |
-| GET | `/users/me/applications?group=active\|past` | 4 ✅ |
-| GET | `/applications/:id` | 4 ✅ |
-| POST | `/applications/:id/accept` | 4 ✅ |
-| POST | `/applications/:id/reject` | 4 ✅ |
-| POST | `/applications/:id/withdraw` | 4 ✅ |
-| POST | `/applications/:id/cancel` | 4 ✅ |
-| POST | `/applications/:id/confirm-handover` | 4 ✅ |
-| POST | `/applications/:id/confirm-receipt` | 4 ✅ |
-| GET | `/users/me/dashboard` | 4 ✅ |
-| GET | `/users/me/favourites` | 5 ✅ |
-| PUT | `/users/me/favourites/:catId` | 5 ✅ |
-| DELETE | `/users/me/favourites/:catId` | 5 ✅ |
-| PUT | `/cats/:id/happy-tail` | 6 ✅ |
-| DELETE | `/cats/:id/happy-tail` | 6 ✅ |
-| GET | `/happy-tails` | 6 ✅ |
-| GET | `/stats` | 6 ✅ |
-| GET | `/cats/:id/similar` | 3 ✅ |
-| GET | `/users/me/cats` | 3 ✅ |
-
+| Method | Endpoint                                                  | Phase  |
+| ------ | --------------------------------------------------------- | ------ |
+| GET    | `/health`                                                 | 1 ✅   |
+| POST   | `/auth/register`                                          | 2 ✅   |
+| POST   | `/auth/login`                                             | 2 ✅   |
+| POST   | `/auth/logout`                                            | 2 ✅   |
+| GET    | `/users/me`                                               | 2 ✅   |
+| PATCH  | `/users/me` (fullName, location, bio, photo)              | 2–3 ✅ |
+| DELETE | `/users/me/photo` (also deletes the file from Cloudinary) | 2 ✅   |
+| PATCH  | `/users/me/password`                                      | 2 ✅   |
+| POST   | `/uploads/signature`                                      | 3 ✅   |
+| GET    | `/cats`                                                   | 3 ✅   |
+| POST   | `/cats`                                                   | 3 ✅   |
+| GET    | `/cats/:id`                                               | 3 ✅   |
+| PATCH  | `/cats/:id`                                               | 3 ✅   |
+| DELETE | `/cats/:id` (also rejects pending applications)           | 3–4 ✅ |
+| POST   | `/cats/:id/reopen`                                        | 4 ✅   |
+| GET    | `/cats/:id/applications` (owner)                          | 4 ✅   |
+| POST   | `/cats/:id/applications` (apply)                          | 4 ✅   |
+| GET    | `/users/me/applications?group=active\|past`               | 4 ✅   |
+| GET    | `/applications/:id`                                       | 4 ✅   |
+| POST   | `/applications/:id/accept`                                | 4 ✅   |
+| POST   | `/applications/:id/reject`                                | 4 ✅   |
+| POST   | `/applications/:id/withdraw`                              | 4 ✅   |
+| POST   | `/applications/:id/cancel`                                | 4 ✅   |
+| POST   | `/applications/:id/confirm-handover`                      | 4 ✅   |
+| POST   | `/applications/:id/confirm-receipt`                       | 4 ✅   |
+| GET    | `/users/me/dashboard`                                     | 4 ✅   |
+| GET    | `/users/me/favourites`                                    | 5 ✅   |
+| PUT    | `/users/me/favourites/:catId`                             | 5 ✅   |
+| DELETE | `/users/me/favourites/:catId`                             | 5 ✅   |
+| PUT    | `/cats/:id/happy-tail`                                    | 6 ✅   |
+| DELETE | `/cats/:id/happy-tail`                                    | 6 ✅   |
+| GET    | `/happy-tails`                                            | 6 ✅   |
+| GET    | `/stats`                                                  | 6 ✅   |
+| GET    | `/cats/:id/similar`                                       | 3 ✅   |
+| GET    | `/users/me/cats`                                          | 3 ✅   |
 
 ## Deployment requirements
 

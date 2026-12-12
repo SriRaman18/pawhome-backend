@@ -79,7 +79,14 @@ describe("POST /cats/:id/applications", () => {
       stage: "review",
       nextActor: "owner",
       contactPhone: other.user.phone,
-      allowedActions: { accept: false, reject: false, withdraw: true, cancel: false, confirmHandover: false, confirmReceipt: false },
+      allowedActions: {
+        accept: false,
+        reject: false,
+        withdraw: true,
+        cancel: false,
+        confirmHandover: false,
+        confirmReceipt: false,
+      },
       counterpart: { role: "owner", displayName: "Ananya K." },
     });
     expect(JSON.stringify(response.body)).not.toContain("Kumar");
@@ -94,7 +101,10 @@ describe("POST /cats/:id/applications", () => {
 
     expect((await applyFor(applicant.agent, id, { answers: ANSWERS })).status).toBe(400);
     expect((await applyFor(applicant.agent, id, { answers: ANSWERS, phoneConsent: false })).status).toBe(400);
-    expect((await applyFor(applicant.agent, id, { answers: { ...ANSWERS, motivation: "Short" }, phoneConsent: true })).status).toBe(400);
+    expect(
+      (await applyFor(applicant.agent, id, { answers: { ...ANSWERS, motivation: "Short" }, phoneConsent: true }))
+        .status,
+    ).toBe(400);
     expect(
       (await applyFor(applicant.agent, id, { answers: ANSWERS, phoneConsent: true, ownerId: owner.user.id })).status,
     ).toBe(400);
@@ -164,7 +174,14 @@ describe("Application access and privacy", () => {
     expect(response.body.data).toMatchObject({
       viewerRole: "owner",
       nextActor: "owner",
-      allowedActions: { accept: true, reject: true, withdraw: false, cancel: false, confirmHandover: false, confirmReceipt: false },
+      allowedActions: {
+        accept: true,
+        reject: true,
+        withdraw: false,
+        cancel: false,
+        confirmHandover: false,
+        confirmReceipt: false,
+      },
       counterpart: { role: "applicant", fullName: "Ravi Shankar", contactPhone: applicant.user.phone },
       answers: { motivation: ANSWERS.motivation },
     });
@@ -203,7 +220,11 @@ describe("Reject and accept", () => {
     const response = await act(owner.agent, applicationId, "reject");
 
     expect(response.status).toBe(200);
-    expect(response.body.data).toMatchObject({ status: "rejected", rejectionReason: "owner_decision", nextActor: null });
+    expect(response.body.data).toMatchObject({
+      status: "rejected",
+      rejectionReason: "owner_decision",
+      nextActor: null,
+    });
     const stored = await Application.findById(applicationId).lean();
     expect(stored?.isActive).toBe(false);
     expect(stored?.decidedAt).toBeInstanceOf(Date);
@@ -238,7 +259,10 @@ describe("Reject and accept", () => {
     const latecomer = await registerAgent();
     expect((await applyFor(latecomer.agent, catId)).status).toBe(409);
 
-    const edit = await owner.agent.patch(`/api/v1/cats/${catId}`).set("Origin", ALLOWED_ORIGIN).send({ breed: "Mixed" });
+    const edit = await owner.agent
+      .patch(`/api/v1/cats/${catId}`)
+      .set("Origin", ALLOWED_ORIGIN)
+      .send({ breed: "Mixed" });
     const remove = await owner.agent.delete(`/api/v1/cats/${catId}`).set("Origin", ALLOWED_ORIGIN);
     expect(edit.status).toBe(409);
     expect(remove.status).toBe(409);
@@ -313,7 +337,9 @@ describe("Handover and completion", () => {
     await act(applicant.agent, applicationId, "confirm-receipt");
     const stranger = await registerAgent();
 
-    expect((await owner.agent.patch(`/api/v1/cats/${catId}`).set("Origin", ALLOWED_ORIGIN).send({ breed: "Mixed" })).status).toBe(409);
+    expect(
+      (await owner.agent.patch(`/api/v1/cats/${catId}`).set("Origin", ALLOWED_ORIGIN).send({ breed: "Mixed" })).status,
+    ).toBe(409);
     expect((await owner.agent.delete(`/api/v1/cats/${catId}`).set("Origin", ALLOWED_ORIGIN)).status).toBe(409);
     expect((await owner.agent.post(`/api/v1/cats/${catId}/reopen`).set("Origin", ALLOWED_ORIGIN)).status).toBe(409);
     expect((await applicant.agent.get(`/api/v1/cats/${catId}`)).status).toBe(200);
@@ -334,7 +360,11 @@ describe("Withdrawal and cancellation", () => {
     const response = await act(applicant.agent, applicationId, "withdraw");
 
     expect(response.status).toBe(200);
-    expect(response.body.data.cancellation).toMatchObject({ by: "applicant", from: "pending", label: "Withdrawn by you" });
+    expect(response.body.data.cancellation).toMatchObject({
+      by: "applicant",
+      from: "pending",
+      label: "Withdrawn by you",
+    });
     expect(response.body.data.timeline.map((event: { type: string }) => event.type)).toEqual(["applied", "withdrawn"]);
     const ownerView = (await owner.agent.get(`/api/v1/applications/${applicationId}`)).body.data;
     expect(ownerView.cancellation.label).toBe("Withdrawn by applicant");
@@ -569,6 +599,8 @@ describe("Unauthenticated access", () => {
     const { applicationId, catId } = await setup();
     expect((await request(app).get(`/api/v1/applications/${applicationId}`)).status).toBe(401);
     expect((await request(app).get("/api/v1/users/me/dashboard")).status).toBe(401);
-    expect((await request(app).post(`/api/v1/cats/${catId}/applications`).set("Origin", ALLOWED_ORIGIN).send({})).status).toBe(401);
+    expect(
+      (await request(app).post(`/api/v1/cats/${catId}/applications`).set("Origin", ALLOWED_ORIGIN).send({})).status,
+    ).toBe(401);
   });
 });

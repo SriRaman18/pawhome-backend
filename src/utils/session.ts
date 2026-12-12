@@ -39,10 +39,7 @@ export function verifySessionToken(token: string): SessionPayload {
  * Cookie settings. Exported as a pure function so tests can check the production
  * settings without running in production.
  */
-export function buildSessionCookieOptions(config: {
-  isProduction: boolean;
-  cookieDomain?: string;
-}): CookieOptions {
+export function buildSessionCookieOptions(config: { isProduction: boolean; cookieDomain?: string }): CookieOptions {
   return {
     httpOnly: true,
     secure: config.isProduction, // HTTPS-only in production; local development runs on plain HTTP

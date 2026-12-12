@@ -60,9 +60,7 @@ export function validateOrigin(req: Request, _res: Response, next: NextFunction)
   // If a Content-Type is sent, or there is a body, it must be JSON.
   const contentTypeHeader = req.get("content-type");
   if ((contentTypeHeader || hasBody(req)) && !req.is("application/json")) {
-    next(
-      new ApiError(415, "UNSUPPORTED_MEDIA_TYPE", "Content-Type must be application/json"),
-    );
+    next(new ApiError(415, "UNSUPPORTED_MEDIA_TYPE", "Content-Type must be application/json"));
     return;
   }
 

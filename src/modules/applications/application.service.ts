@@ -3,12 +3,7 @@ import { ApiError } from "../../utils/ApiError";
 import { runInTransaction } from "../../utils/transaction";
 import { Cat, type CatRecord } from "../cats/cat.model";
 import { User } from "../users/user.model";
-import {
-  getViewerRole,
-  toApplicationDto,
-  type ApplicationContext,
-  type ViewerRole,
-} from "./application.dto";
+import { getViewerRole, toApplicationDto, type ApplicationContext, type ViewerRole } from "./application.dto";
 import { Application, type ApplicationRecord } from "./application.model";
 import type { ApplyInput, MyApplicationsQuery } from "./application.validation";
 
@@ -39,7 +34,9 @@ export async function buildApplicationContexts(applications: ApplicationRecord[]
 
   const [cats, users] = await Promise.all([
     Cat.find({ _id: { $in: catIds } }).lean<CatRecord[]>(),
-    User.find({ _id: { $in: userIds } }).select(USER_DTO_FIELDS).lean(),
+    User.find({ _id: { $in: userIds } })
+      .select(USER_DTO_FIELDS)
+      .lean(),
   ]);
   const catById = new Map(cats.map((cat) => [String(cat._id), cat]));
   const userById = new Map(users.map((user) => [String(user._id), user]));

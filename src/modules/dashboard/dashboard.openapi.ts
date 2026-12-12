@@ -28,8 +28,9 @@ export const dashboardPaths: ZodOpenApiPathsObject = {
   "/users/me/dashboard": {
     get: {
       tags: ["Dashboard"],
-      summary: "My dashboard: \"Your turn\" and \"Waiting\"",
-      description: "Every active application you are part of (as owner or applicant), plus listings that need your decision.",
+      summary: 'My dashboard: "Your turn" and "Waiting"',
+      description:
+        "Every active application you are part of (as owner or applicant), plus listings that need your decision.",
       security: loggedIn,
       responses: { ...ok("Your dashboard", dashboardSchema), ...errors(401) },
     },

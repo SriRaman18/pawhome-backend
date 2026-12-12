@@ -73,7 +73,10 @@ describe("PATCH /users/me", () => {
     const { agent } = await registerAgent();
 
     const empty = await agent.patch("/api/v1/users/me").set("Origin", ALLOWED_ORIGIN).send({});
-    const longBio = await agent.patch("/api/v1/users/me").set("Origin", ALLOWED_ORIGIN).send({ bio: "x".repeat(281) });
+    const longBio = await agent
+      .patch("/api/v1/users/me")
+      .set("Origin", ALLOWED_ORIGIN)
+      .send({ bio: "x".repeat(281) });
 
     expect(empty.status).toBe(400);
     expect(longBio.status).toBe(400);
@@ -111,7 +114,10 @@ describe("PATCH /users/me/password", () => {
 
     // A second device logged in with the old password.
     const otherDevice = request.agent(app);
-    await otherDevice.post("/api/v1/auth/login").set("Origin", ALLOWED_ORIGIN).send({ phone: body.phone, password: "Example123" });
+    await otherDevice
+      .post("/api/v1/auth/login")
+      .set("Origin", ALLOWED_ORIGIN)
+      .send({ phone: body.phone, password: "Example123" });
 
     const response = await changePassword(agent, { currentPassword: "Example123", newPassword: "NewExample456" });
 
@@ -123,8 +129,14 @@ describe("PATCH /users/me/password", () => {
     // The other device's token is now outdated.
     expect((await otherDevice.get("/api/v1/users/me")).status).toBe(401);
 
-    const oldLogin = await request(app).post("/api/v1/auth/login").set("Origin", ALLOWED_ORIGIN).send({ phone: body.phone, password: "Example123" });
-    const newLogin = await request(app).post("/api/v1/auth/login").set("Origin", ALLOWED_ORIGIN).send({ phone: body.phone, password: "NewExample456" });
+    const oldLogin = await request(app)
+      .post("/api/v1/auth/login")
+      .set("Origin", ALLOWED_ORIGIN)
+      .send({ phone: body.phone, password: "Example123" });
+    const newLogin = await request(app)
+      .post("/api/v1/auth/login")
+      .set("Origin", ALLOWED_ORIGIN)
+      .send({ phone: body.phone, password: "NewExample456" });
     expect(oldLogin.status).toBe(401);
     expect(newLogin.status).toBe(200);
   });

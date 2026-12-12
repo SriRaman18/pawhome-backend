@@ -74,8 +74,7 @@ async function call(
   docPath: string,
   options: { params?: Record<string, string>; query?: Record<string, string>; body?: object; expect?: number } = {},
 ) {
-  const url =
-    "/api/v1" + docPath.replace(/\{(\w+)\}/g, (_match, name: string) => options.params?.[name] ?? FAKE_ID);
+  const url = "/api/v1" + docPath.replace(/\{(\w+)\}/g, (_match, name: string) => options.params?.[name] ?? FAKE_ID);
   let pending = agent[method](url);
   if (options.query) {
     pending = pending.query(options.query);
@@ -212,8 +211,14 @@ describe("Real responses match the documented schemas", () => {
 
     const { agent, user, body } = await registerAgent();
     await call(request(app), "post", "/auth/register", { body, expect: 409 });
-    await call(request(app), "post", "/auth/login", { body: { phone: body.phone, password: "Wrong1234" }, expect: 401 });
-    await call(request(app), "post", "/auth/login", { body: { phone: body.phone, password: body.password }, expect: 200 });
+    await call(request(app), "post", "/auth/login", {
+      body: { phone: body.phone, password: "Wrong1234" },
+      expect: 401,
+    });
+    await call(request(app), "post", "/auth/login", {
+      body: { phone: body.phone, password: body.password },
+      expect: 200,
+    });
 
     await call(agent, "get", "/users/me", { expect: 200 });
     await call(agent, "patch", "/users/me", {
@@ -235,7 +240,9 @@ describe("Real responses match the documented schemas", () => {
 
     // Listings
     const created = await call(owner.agent, "post", "/cats", {
-      body: catBody(owner.user.id, { urgency: { reason: "Moving abroad next week", expiresAt: daysFromNow(5).toISOString() } }),
+      body: catBody(owner.user.id, {
+        urgency: { reason: "Moving abroad next week", expiresAt: daysFromNow(5).toISOString() },
+      }),
       expect: 201,
     });
     const catId: string = created.body.data.id;
@@ -245,7 +252,11 @@ describe("Real responses match the documented schemas", () => {
     await call(request(app), "get", "/cats/{id}", { params, expect: 200 });
     await call(owner.agent, "get", "/cats/{id}", { params, expect: 200 });
     await call(request(app), "get", "/cats/{id}", { expect: 404 });
-    await call(owner.agent, "patch", "/cats/{id}", { params, body: { name: null, specialCare: "Needs a quiet home" }, expect: 200 });
+    await call(owner.agent, "patch", "/cats/{id}", {
+      params,
+      body: { name: null, specialCare: "Needs a quiet home" },
+      expect: 200,
+    });
     await call(request(app), "get", "/cats/{id}/similar", { params, expect: 200 });
     await call(owner.agent, "get", "/users/me/cats", { expect: 200 });
 
@@ -254,7 +265,11 @@ describe("Real responses match the documented schemas", () => {
     await call(applicant.agent, "get", "/users/me/favourites", { expect: 200 });
 
     // Apply → accept → handover → receipt
-    const applied = await call(applicant.agent, "post", "/cats/{id}/applications", { params, body: APPLY, expect: 201 });
+    const applied = await call(applicant.agent, "post", "/cats/{id}/applications", {
+      params,
+      body: APPLY,
+      expect: 201,
+    });
     const applicationId: string = applied.body.data.id;
     const app1 = { id: applicationId };
     await call(applicant.agent, "post", "/cats/{id}/applications", { params, body: APPLY, expect: 409 });
@@ -287,7 +302,11 @@ describe("Real responses match the documented schemas", () => {
     // Second cat: accepted arrangement cancelled → owner must decide → reopen
     const second = await call(owner.agent, "post", "/cats", { body: catBody(owner.user.id), expect: 201 });
     const cat2 = { id: second.body.data.id as string };
-    const applied2 = await call(applicant.agent, "post", "/cats/{id}/applications", { params: cat2, body: APPLY, expect: 201 });
+    const applied2 = await call(applicant.agent, "post", "/cats/{id}/applications", {
+      params: cat2,
+      body: APPLY,
+      expect: 201,
+    });
     const app2 = { id: applied2.body.data.id as string };
     await call(owner.agent, "post", "/applications/{id}/accept", { params: app2, expect: 200 });
     await call(applicant.agent, "post", "/applications/{id}/cancel", { params: app2, expect: 200 });
@@ -296,10 +315,24 @@ describe("Real responses match the documented schemas", () => {
     await call(owner.agent, "post", "/cats/{id}/reopen", { params: cat2, expect: 200 });
 
     // Withdraw, then apply again and get rejected; then the listing is removed
-    const applied3 = await call(applicant.agent, "post", "/cats/{id}/applications", { params: cat2, body: APPLY, expect: 201 });
-    await call(applicant.agent, "post", "/applications/{id}/withdraw", { params: { id: applied3.body.data.id }, expect: 200 });
-    const applied4 = await call(applicant.agent, "post", "/cats/{id}/applications", { params: cat2, body: APPLY, expect: 201 });
-    await call(owner.agent, "post", "/applications/{id}/reject", { params: { id: applied4.body.data.id }, expect: 200 });
+    const applied3 = await call(applicant.agent, "post", "/cats/{id}/applications", {
+      params: cat2,
+      body: APPLY,
+      expect: 201,
+    });
+    await call(applicant.agent, "post", "/applications/{id}/withdraw", {
+      params: { id: applied3.body.data.id },
+      expect: 200,
+    });
+    const applied4 = await call(applicant.agent, "post", "/cats/{id}/applications", {
+      params: cat2,
+      body: APPLY,
+      expect: 201,
+    });
+    await call(owner.agent, "post", "/applications/{id}/reject", {
+      params: { id: applied4.body.data.id },
+      expect: 200,
+    });
     await call(applicant.agent, "put", "/users/me/favourites/{catId}", { params: { catId: cat2.id }, expect: 200 });
     await call(owner.agent, "delete", "/cats/{id}", { params: cat2, expect: 204 });
     await call(applicant.agent, "get", "/users/me/favourites", { expect: 200 });

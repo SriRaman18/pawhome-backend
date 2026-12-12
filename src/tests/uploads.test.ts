@@ -28,7 +28,10 @@ describe("POST /uploads/signature", () => {
   it("returns parameters signed for the user's own folder, without the secret", async () => {
     const { agent, user } = await registerAgent();
 
-    const response = await agent.post("/api/v1/uploads/signature").set("Origin", ALLOWED_ORIGIN).send({ purpose: "cat" });
+    const response = await agent
+      .post("/api/v1/uploads/signature")
+      .set("Origin", ALLOWED_ORIGIN)
+      .send({ purpose: "cat" });
 
     expect(response.status).toBe(200);
     const data = response.body.data;
@@ -50,15 +53,24 @@ describe("POST /uploads/signature", () => {
 
   it("uses the avatars folder for profile photos", async () => {
     const { agent, user } = await registerAgent();
-    const response = await agent.post("/api/v1/uploads/signature").set("Origin", ALLOWED_ORIGIN).send({ purpose: "avatar" });
+    const response = await agent
+      .post("/api/v1/uploads/signature")
+      .set("Origin", ALLOWED_ORIGIN)
+      .send({ purpose: "avatar" });
     expect(response.body.data.folder).toBe(`pawhome/avatars/${user.id}`);
   });
 
   it("requires a session and a valid purpose", async () => {
     const { agent } = await registerAgent();
 
-    const anonymous = await request(app).post("/api/v1/uploads/signature").set("Origin", ALLOWED_ORIGIN).send({ purpose: "cat" });
-    const badPurpose = await agent.post("/api/v1/uploads/signature").set("Origin", ALLOWED_ORIGIN).send({ purpose: "document" });
+    const anonymous = await request(app)
+      .post("/api/v1/uploads/signature")
+      .set("Origin", ALLOWED_ORIGIN)
+      .send({ purpose: "cat" });
+    const badPurpose = await agent
+      .post("/api/v1/uploads/signature")
+      .set("Origin", ALLOWED_ORIGIN)
+      .send({ purpose: "document" });
 
     expect(anonymous.status).toBe(401);
     expect(badPurpose.status).toBe(400);
@@ -113,14 +125,20 @@ describe("verifyUploadedImage", () => {
   it("rejects and deletes images over 2 MB", async () => {
     vi.mocked(cloudinary.api.resource).mockResolvedValue(resource({ bytes: 2 * 1024 * 1024 + 1 }));
 
-    await expectRejected(verifyUploadedImage(publicId, "cat", userId, "body.photos.0"), "Image must be 2 MB or smaller");
+    await expectRejected(
+      verifyUploadedImage(publicId, "cat", userId, "body.photos.0"),
+      "Image must be 2 MB or smaller",
+    );
     expect(cloudinary.uploader.destroy).toHaveBeenCalledWith(publicId, expect.anything());
   });
 
   it("rejects and deletes formats other than JPG, PNG or WebP", async () => {
     vi.mocked(cloudinary.api.resource).mockResolvedValue(resource({ format: "gif" }));
 
-    await expectRejected(verifyUploadedImage(publicId, "cat", userId, "body.photos.0"), "Image must be JPG, PNG or WebP");
+    await expectRejected(
+      verifyUploadedImage(publicId, "cat", userId, "body.photos.0"),
+      "Image must be JPG, PNG or WebP",
+    );
     expect(cloudinary.uploader.destroy).toHaveBeenCalled();
   });
 
@@ -146,8 +164,14 @@ describe("Profile photo", () => {
       bytes: 1000,
     })) as never);
 
-    await agent.patch("/api/v1/users/me").set("Origin", ALLOWED_ORIGIN).send({ photo: { publicId: first } });
-    const response = await agent.patch("/api/v1/users/me").set("Origin", ALLOWED_ORIGIN).send({ photo: { publicId: second } });
+    await agent
+      .patch("/api/v1/users/me")
+      .set("Origin", ALLOWED_ORIGIN)
+      .send({ photo: { publicId: first } });
+    const response = await agent
+      .patch("/api/v1/users/me")
+      .set("Origin", ALLOWED_ORIGIN)
+      .send({ photo: { publicId: second } });
 
     expect(response.status).toBe(200);
     expect(response.body.data.photo.publicId).toBe(second);
@@ -182,7 +206,10 @@ describe("Profile photo", () => {
       bytes: 1000,
     })) as never);
     const avatar = `pawhome/avatars/${user.id}/me`;
-    await agent.patch("/api/v1/users/me").set("Origin", ALLOWED_ORIGIN).send({ photo: { publicId: avatar } });
+    await agent
+      .patch("/api/v1/users/me")
+      .set("Origin", ALLOWED_ORIGIN)
+      .send({ photo: { publicId: avatar } });
 
     const response = await agent.delete("/api/v1/users/me/photo").set("Origin", ALLOWED_ORIGIN);
 

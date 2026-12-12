@@ -45,9 +45,7 @@ describe("validateRequest", () => {
   });
 
   it("rejects unknown fields (mass assignment protection)", async () => {
-    const response = await request(testApp)
-      .post(`/items/${VALID_ID}`)
-      .send({ name: "Milo", ownerId: "someone-else" });
+    const response = await request(testApp).post(`/items/${VALID_ID}`).send({ name: "Milo", ownerId: "someone-else" });
 
     expect(response.status).toBe(400);
     expect(response.body.error.fields[0].path).toBe("body");

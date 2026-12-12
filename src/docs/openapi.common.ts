@@ -12,7 +12,10 @@ import { INDIAN_STATES } from "../utils/commonSchemas";
 
 // ---------- Small reusable fields ----------
 
-export const idField = z.string().regex(/^[a-f0-9]{24}$/).meta({ example: "665f1c2a9b1e4a0012345678" });
+export const idField = z
+  .string()
+  .regex(/^[a-f0-9]{24}$/)
+  .meta({ example: "665f1c2a9b1e4a0012345678" });
 export const dateTimeField = z.iso.datetime().meta({ example: "2026-12-12T10:30:00.000Z" });
 export const photoUrlSchema = z.strictObject({ url: z.url() });
 export const imageSchema = z.strictObject({ url: z.url(), publicId: z.string() }).meta({ id: "Image" });

@@ -57,7 +57,10 @@ describe("PUT /cats/:id/happy-tail", () => {
     const { owner, catId } = await adoptedCat();
     const first = await publish(owner.agent, catId);
 
-    const edited = await publish(owner.agent, catId, { story: `${STORY} Update: she has a sister now.`, consent: true });
+    const edited = await publish(owner.agent, catId, {
+      story: `${STORY} Update: she has a sister now.`,
+      consent: true,
+    });
 
     expect(edited.body.data.story).toContain("sister");
     expect(edited.body.data.publishedAt).toBe(first.body.data.publishedAt);
@@ -78,13 +81,19 @@ describe("PUT /cats/:id/happy-tail", () => {
     const stranger = await registerAgent();
     const owner = await registerAgent();
     const available = await insertCat(owner.user.id);
-    const reserved = await insertCat(owner.user.id, { status: "reserved", acceptedApplicationId: new Types.ObjectId() });
+    const reserved = await insertCat(owner.user.id, {
+      status: "reserved",
+      acceptedApplicationId: new Types.ObjectId(),
+    });
 
     expect((await publish(stranger.agent, catId)).status).toBe(403);
     expect((await publish(owner.agent, String(available._id))).status).toBe(409);
     expect((await publish(owner.agent, String(reserved._id))).status).toBe(409);
     expect((await publish(owner.agent, new Types.ObjectId().toString())).status).toBe(404);
-    const anonymous = await request(app).put(`/api/v1/cats/${catId}/happy-tail`).set("Origin", ALLOWED_ORIGIN).send({ story: STORY, consent: true });
+    const anonymous = await request(app)
+      .put(`/api/v1/cats/${catId}/happy-tail`)
+      .set("Origin", ALLOWED_ORIGIN)
+      .send({ story: STORY, consent: true });
     expect(anonymous.status).toBe(401);
   });
 
@@ -176,14 +185,19 @@ describe("Homepage: recently listed and urgent cats", () => {
     await Cat.collection.updateOne({ _id: old._id }, { $set: { createdAt: daysFromNow(-8) } });
 
     const items = (await request(app).get("/api/v1/cats?sort=newest")).body.data.items;
-    const flags = Object.fromEntries(items.map((cat: { name: string; isRecentlyListed: boolean }) => [cat.name, cat.isRecentlyListed]));
+    const flags = Object.fromEntries(
+      items.map((cat: { name: string; isRecentlyListed: boolean }) => [cat.name, cat.isRecentlyListed]),
+    );
 
     expect(flags).toEqual({ New: true, Old: false });
   });
 
   it("finds urgent cats with ?urgent=true&sort=urgent", async () => {
     const owner = await registerAgent();
-    await insertCat(owner.user.id, { name: "Urgent", urgency: { reason: "Owner is moving abroad soon", expiresAt: daysFromNow(2) } });
+    await insertCat(owner.user.id, {
+      name: "Urgent",
+      urgency: { reason: "Owner is moving abroad soon", expiresAt: daysFromNow(2) },
+    });
     await insertCat(owner.user.id, { name: "Calm" });
 
     const items = (await request(app).get("/api/v1/cats?urgent=true&sort=urgent")).body.data.items;

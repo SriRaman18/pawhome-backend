@@ -76,7 +76,9 @@ describe("PUT /users/me/favourites/:catId", () => {
     const { catId } = await ownerWithCat();
     const { agent } = await registerAgent();
 
-    expect((await request(app).put(`/api/v1/users/me/favourites/${catId}`).set("Origin", ALLOWED_ORIGIN)).status).toBe(401);
+    expect((await request(app).put(`/api/v1/users/me/favourites/${catId}`).set("Origin", ALLOWED_ORIGIN)).status).toBe(
+      401,
+    );
     expect((await agent.put(`/api/v1/users/me/favourites/${catId}`)).status).toBe(403);
   });
 });
@@ -136,7 +138,9 @@ describe("GET /users/me/favourites", () => {
     const data = await list(agent);
 
     expect(data.pagination).toMatchObject({ page: 1, total: 5 });
-    expect(data.items.map((item: { cat: { name: string }; availability: string }) => [item.cat.name, item.availability])).toEqual([
+    expect(
+      data.items.map((item: { cat: { name: string }; availability: string }) => [item.cat.name, item.availability]),
+    ).toEqual([
       ["Suspended", "removed"],
       ["Deleted", "removed"],
       ["Adopted", "adopted"],

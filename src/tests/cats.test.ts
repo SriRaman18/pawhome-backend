@@ -477,9 +477,7 @@ describe("GET /users/me/cats", () => {
     const response = await me.agent.get("/api/v1/users/me/cats");
 
     expect(response.status).toBe(200);
-    const byName = Object.fromEntries(
-      response.body.data.items.map((cat: { name: string }) => [cat.name, cat]),
-    );
+    const byName = Object.fromEntries(response.body.data.items.map((cat: { name: string }) => [cat.name, cat]));
     expect(Object.keys(byName).sort()).toEqual(["Adopted", "Available", "Decision"]);
     expect(byName.Decision.needsDecision).toBe(true);
     expect(byName.Decision.allowedActions).toEqual({ edit: true, delete: true, reopen: true });

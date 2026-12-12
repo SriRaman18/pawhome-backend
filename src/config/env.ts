@@ -13,9 +13,7 @@ loadDotenv({ quiet: true });
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(5000),
-  LOG_LEVEL: z
-    .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
-    .default("info"),
+  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
 
   MONGODB_URI: z.string().min(1, "MONGODB_URI is required"),
 
@@ -53,9 +51,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env) {
   const result = envSchema.safeParse(source);
 
   if (!result.success) {
-    const problems = result.error.issues
-      .map((issue) => `  - ${issue.path.join(".")}: ${issue.message}`)
-      .join("\n");
+    const problems = result.error.issues.map((issue) => `  - ${issue.path.join(".")}: ${issue.message}`).join("\n");
     throw new Error(`Invalid environment configuration:\n${problems}`);
   }
 

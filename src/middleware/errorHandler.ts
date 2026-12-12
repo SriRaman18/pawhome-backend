@@ -40,7 +40,10 @@ function toApiError(error: unknown): ApiError {
   if (error instanceof mongoose.Error.ValidationError) {
     return ApiError.validation(
       "Validation failed",
-      Object.values(error.errors).map((fieldError) => ({ path: `body.${fieldError.path}`, message: fieldError.message })),
+      Object.values(error.errors).map((fieldError) => ({
+        path: `body.${fieldError.path}`,
+        message: fieldError.message,
+      })),
     );
   }
 

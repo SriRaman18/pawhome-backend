@@ -95,7 +95,10 @@ export const fullNameSchema = z
       .max(60, "Full name must be at most 60 characters")
       .regex(/^[\p{L} .'-]+$/u, "Full name may contain only letters, spaces, periods, apostrophes and hyphens"),
   )
-  .meta({ description: "2–60 characters: letters, spaces, periods, apostrophes and hyphens.", example: "Ananya Kumar" });
+  .meta({
+    description: "2–60 characters: letters, spaces, periods, apostrophes and hyphens.",
+    example: "Ananya Kumar",
+  });
 
 export const locationSchema = z
   .object({

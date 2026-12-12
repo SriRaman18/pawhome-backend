@@ -19,10 +19,7 @@ describe("Origin/Referer CSRF protection", () => {
   });
 
   it("falls back to the Referer when Origin is missing", async () => {
-    const response = await request(app)
-      .patch(PATH)
-      .set("Referer", `${ALLOWED_ORIGIN}/cats/123/edit`)
-      .send({ a: 1 });
+    const response = await request(app).patch(PATH).set("Referer", `${ALLOWED_ORIGIN}/cats/123/edit`).send({ a: 1 });
     expect(response.status).toBe(404);
   });
 
@@ -39,10 +36,7 @@ describe("Origin/Referer CSRF protection", () => {
   });
 
   it("rejects a Referer from an origin that is not allowed", async () => {
-    const response = await request(app)
-      .put(PATH)
-      .set("Referer", "https://evil.example/page")
-      .send({ a: 1 });
+    const response = await request(app).put(PATH).set("Referer", "https://evil.example/page").send({ a: 1 });
     expect(response.status).toBe(403);
     expect(response.body.error.code).toBe("CSRF_REJECTED");
   });

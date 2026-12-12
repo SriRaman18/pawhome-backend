@@ -69,7 +69,13 @@ describe("POST /auth/register", () => {
     expect(response.body.error.code).toBe("VALIDATION_ERROR");
     const paths = response.body.error.fields.map((field: { path: string }) => field.path);
     expect(paths).toEqual(
-      expect.arrayContaining(["body.fullName", "body.phone", "body.password", "body.location.state", "body.location.city"]),
+      expect.arrayContaining([
+        "body.fullName",
+        "body.phone",
+        "body.password",
+        "body.location.state",
+        "body.location.city",
+      ]),
     );
   });
 
@@ -151,11 +157,9 @@ describe("Session validation on protected routes", () => {
 
   it("rejects an expired token and clears the cookie", async () => {
     const { user } = await registerAgent();
-    const expiredToken = jwt.sign(
-      { tv: 0, exp: Math.floor(Date.now() / 1000) - 60 },
-      process.env.JWT_SECRET!,
-      { subject: user.id },
-    );
+    const expiredToken = jwt.sign({ tv: 0, exp: Math.floor(Date.now() / 1000) - 60 }, process.env.JWT_SECRET!, {
+      subject: user.id,
+    });
 
     const response = await request(app).get("/api/v1/users/me").set("Cookie", `ph_session=${expiredToken}`);
 

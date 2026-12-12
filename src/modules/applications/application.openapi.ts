@@ -27,7 +27,10 @@ const applicationActionsSchema = z
     confirmHandover: z.boolean(),
     confirmReceipt: z.boolean(),
   })
-  .meta({ id: "ApplicationActions", description: "Which buttons to show. The server decides; the frontend only renders." });
+  .meta({
+    id: "ApplicationActions",
+    description: "Which buttons to show. The server decides; the frontend only renders.",
+  });
 
 const counterpartSchema = z
   .discriminatedUnion("role", [

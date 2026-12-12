@@ -1,6 +1,15 @@
 import { z } from "zod";
 import type { ZodOpenApiPathsObject } from "zod-openapi";
-import { dateTimeField, errors, idField, jsonBody, loggedIn, ok, paginated, photoUrlSchema } from "../../docs/openapi.common";
+import {
+  dateTimeField,
+  errors,
+  idField,
+  jsonBody,
+  loggedIn,
+  ok,
+  paginated,
+  photoUrlSchema,
+} from "../../docs/openapi.common";
 import { happyTailCatParamsSchema, listHappyTailsQuerySchema, publishHappyTailSchema } from "./happyTail.validation";
 
 export const ownerHappyTailSchema = z

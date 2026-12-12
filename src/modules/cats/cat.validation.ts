@@ -68,7 +68,9 @@ const urgencySchema = z
       .trim()
       .min(10, "Urgency reason must be at least 10 characters")
       .max(300, "Urgency reason must be at most 300 characters"),
-    expiresAt: z.iso.datetime({ offset: true, message: "expiresAt must be an ISO date-time" }).transform((value) => new Date(value)),
+    expiresAt: z.iso
+      .datetime({ offset: true, message: "expiresAt must be an ISO date-time" })
+      .transform((value) => new Date(value)),
   })
   .strict()
   .refine((urgency) => urgency.expiresAt.getTime() > Date.now(), {

@@ -7,12 +7,7 @@ import { deleteImage, verifyUploadedImage, type StoredImage } from "../uploads/u
 import { toPublicUserDto } from "../users/user.dto";
 import { User } from "../users/user.model";
 import { getSuspendedUserIds } from "../users/user.service";
-import {
-  isListingEditable,
-  toCatCardDto,
-  toCatDetailDto,
-  toOwnerCatDto,
-} from "./cat.dto";
+import { isListingEditable, toCatCardDto, toCatDetailDto, toOwnerCatDto } from "./cat.dto";
 import { Cat, type CatRecord } from "./cat.model";
 import type { CreateCatInput, ListCatsQuery, PaginationQuery, UpdateCatInput } from "./cat.validation";
 
@@ -139,9 +134,7 @@ export async function updateCat(userId: string, catId: string, input: UpdateCatI
   if (input.photos) {
     const newPhotos = await resolvePhotos(input.photos, existing.photos, userId);
     set.photos = newPhotos;
-    removedPhotos = existing.photos.filter(
-      (old) => !newPhotos.some((photo) => photo.publicId === old.publicId),
-    );
+    removedPhotos = existing.photos.filter((old) => !newPhotos.some((photo) => photo.publicId === old.publicId));
   }
 
   const update: Record<string, unknown> = {};

@@ -54,7 +54,10 @@ describe("Error handler", () => {
   }
 
   it("turns a Mongoose validation error into 400 VALIDATION_ERROR, not 500", async () => {
-    const TestModel = mongoose.model("ErrorHandlerTest", new mongoose.Schema({ name: { type: String, required: true } }));
+    const TestModel = mongoose.model(
+      "ErrorHandlerTest",
+      new mongoose.Schema({ name: { type: String, required: true } }),
+    );
     const validationError = new TestModel({}).validateSync();
 
     const response = await request(appThrowing(validationError)).get("/");

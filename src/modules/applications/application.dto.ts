@@ -100,7 +100,15 @@ export function getAllowedActions(application: ApplicationRecord, cat: CatRecord
 // ---------- Timeline and cancellation labels ----------
 
 type TimelineEvent = {
-  type: "applied" | "accepted" | "rejected" | "withdrawn" | "cancelled" | "handover_confirmed" | "receipt_confirmed" | "completed";
+  type:
+    | "applied"
+    | "accepted"
+    | "rejected"
+    | "withdrawn"
+    | "cancelled"
+    | "handover_confirmed"
+    | "receipt_confirmed"
+    | "completed";
   at: string;
 };
 

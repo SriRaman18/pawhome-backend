@@ -139,7 +139,8 @@ export const catPaths: ZodOpenApiPathsObject = {
     get: {
       tags: ["Cats"],
       summary: "Cat details",
-      description: "Public. Removed cats and cats of suspended owners return 404. Adopted cats are visible only to their owner and the adopter.",
+      description:
+        "Public. Removed cats and cats of suspended owners return 404. Adopted cats are visible only to their owner and the adopter.",
       security: optionallyLoggedIn,
       requestParams: { path: catIdParamsSchema },
       responses: { ...ok("The cat", catDetailSchema), ...errors(400, 404) },
